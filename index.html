@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Congrats my loveee! 🎉</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+        }
+
+        .instruction {
+            display: none;
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+            50% {
+                opacity: 0.7;
+                transform: scale(1.05);
+            }
+        }
+
+        .envelope-wrapper {
+            position: relative;
+            cursor: pointer;
+            transition: all 1.5s ease;
+            z-index: 10;
+        }
+
+        .envelope-wrapper:hover:not(.opened) {
+            transform: scale(1.08);
+            filter: brightness(1.1);
+        }
+
+        .envelope-wrapper.opened {
+            cursor: default;
+            opacity: 0;
+            transform: translateY(150px) scale(0.8);
+            pointer-events: none;
+        }
+
+        .envelope {
+            position: relative;
+            width: 350px;
+            height: 220px;
+            background: linear-gradient(135deg, #f5f5f5, #e8e8e8);
+            border-radius: 10px;
+            box-shadow: 0 25px 70px rgba(0,0,0,0.5);
+            animation: float 3s ease-in-out infinite;
+            transition: all 1s ease;
+        }
+
+        @keyframes float {
+            0%, 100% {
+                transform: translateY(0) rotate(-2deg);
+            }
+            50% {
+                transform: translateY(-25px) rotate(2deg);
+            }
+        }
+
+        .envelope-wrapper.opened .envelope {
+            animation: none;
+        }
+
+        /* Decorative seal */
+        .seal {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, #ffd700, #ffed4e);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 30px;
+            box-shadow: 0 5px 15px rgba(255, 215, 0, 0.6);
+            z-index: 5;
+            transition: all 0.6s ease;
+            animation: sealGlow 2s ease-in-out infinite;
+        }
+
+        @keyframes sealGlow {
+            0%, 100% {
+                box-shadow: 0 5px 15px rgba(255, 215, 0, 0.6);
+            }
+            50% {
+                box-shadow: 0 5px 25px rgba(255, 215, 0, 0.9), 0 0 40px rgba(255, 215, 0, 0.4);
+            }
+        }
+
+        .envelope-wrapper.opened .seal {
+            opacity: 0;
+            transform: translate(-50%, -50%) scale(0);
+        }
+
+        .envelope-top {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 0;
+            height: 0;
+            border-left: 175px solid transparent;
+            border-right: 175px solid transparent;
+            border-top: 110px solid #e74c3c;
+            transform-origin: top;
+            z-index: 3;
+            transition: transform 0.8s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            box-shadow: 0 -5px 15px rgba(0,0,0,0.2);
+        }
+
+        .envelope-wrapper.opened .envelope-top {
+            transform: rotateX(180deg);
+        }
+
+        /* Decorative pattern on envelope flap */
+        .envelope-top::before {
+            content: '💌';
+            position: absolute;
+            top: -80px;
+            left: -20px;
+            font-size: 35px;
+            opacity: 0.3;
+        }
+
+        .envelope-bottom {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 350px;
+            height: 110px;
+            background: linear-gradient(to bottom, #c0392b, #a93226);
+            border-radius: 0 0 10px 10px;
+            z-index: 1;
+            box-shadow: inset 0 3px 10px rgba(0,0,0,0.2);
+        }
+
+        .envelope-body {
+            position: absolute;
+            top: 55px;
+            left: 0;
+            width: 350px;
+            height: 165px;
+            background: linear-gradient(to bottom, #e74c3c, #c0392b);
+            z-index: 2;
+            box-shadow: inset 0 2px 8px rgba(0,0,0,0.15);
+        }
+
+        /* Decorative lines on envelope */
+        .envelope-lines {
+            position: absolute;
+            bottom: 30px;
+            left: 30px;
+            right: 30px;
+            z-index: 3;
+        }
+
+        .envelope-line {
+            width: 100%;
+            height: 2px;
+            background: rgba(255,255,255,0.2);
+            margin: 8px 0;
+            border-radius: 2px;
+        }
+
+        .letter {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0);
+            width: 300px;
+            background: linear-gradient(to bottom, #ffffff, #fafafa);
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            z-index: 100;
+            transition: all 1.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            opacity: 0;
+            border: 2px solid #f0f0f0;
+        }
+
+        .letter.show {
+            transform: translate(-50%, -50%) scale(1.2);
+            opacity: 1;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+        }
+
+        .letter-content {
+            text-align: center;
+            opacity: 0;
+            transition: opacity 0.8s ease 1.2s;
+        }
+
+        .letter.show .letter-content {
+            opacity: 1;
+        }
+
+        .heart-icon {
+            font-size: 50px;
+            margin-bottom: 15px;
+            animation: heartbeat 1.5s ease-in-out infinite;
+        }
+
+        @keyframes heartbeat {
+            0%, 100% {
+                transform: scale(1);
+            }
+            25% {
+                transform: scale(1.3);
+            }
+            50% {
+                transform: scale(1);
+            }
+        }
+
+        .letter h2 {
+            color: #e74c3c;
+            font-size: 1.8rem;
+            margin-bottom: 15px;
+            font-weight: bold;
+        }
+
+        .letter p {
+            color: #333;
+            font-size: 1.05rem;
+            line-height: 1.8;
+            margin-bottom: 12px;
+        }
+
+        .celebration-message {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+            opacity: 0;
+            pointer-events: none;
+            display: none;
+            z-index: 99;
+        }
+
+        .celebration-message h1 {
+            color: white;
+            font-size: 4rem;
+            text-shadow: 3px 3px 6px rgba(0,0,0,0.3);
+            margin-bottom: 20px;
+            animation: glow 2s ease-in-out infinite;
+        }
+
+        @keyframes glow {
+            0%, 100% {
+                text-shadow: 3px 3px 6px rgba(0,0,0,0.3),
+                             0 0 20px rgba(255,255,255,0.3);
+            }
+            50% {
+                text-shadow: 3px 3px 6px rgba(0,0,0,0.3),
+                             0 0 40px rgba(255,255,255,0.8);
+            }
+        }
+
+        .trophy {
+            font-size: 130px;
+            animation: bounce 2s infinite;
+            display: inline-block;
+            filter: drop-shadow(0 10px 20px rgba(0,0,0,0.3));
+        }
+
+        @keyframes bounce {
+            0%, 100% {
+                transform: translateY(0) rotate(-5deg);
+            }
+            50% {
+                transform: translateY(-35px) rotate(5deg);
+            }
+        }
+
+        .stars-big {
+            font-size: 3rem;
+            margin-top: 20px;
+            animation: sparkle 1.5s ease-in-out infinite;
+        }
+
+        @keyframes sparkle {
+            0%, 100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+            50% {
+                opacity: 0.6;
+                transform: scale(1.3);
+            }
+        }
+
+        /* Confetti */
+        .confetti {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease 1.5s;
+        }
+
+        .envelope-wrapper.opened ~ .confetti {
+            opacity: 1;
+            animation: confetti-fall 3s linear infinite;
+        }
+
+        @keyframes confetti-fall {
+            to {
+                transform: translateY(100vh) rotate(360deg);
+            }
+        }
+
+        .confetti:nth-child(1) { left: 10%; animation-delay: 0s; background: #ff6b6b; }
+        .confetti:nth-child(2) { left: 20%; animation-delay: 0.2s; background: #4ecdc4; }
+        .confetti:nth-child(3) { left: 30%; animation-delay: 0.4s; background: #ffe66d; }
+        .confetti:nth-child(4) { left: 40%; animation-delay: 0.6s; background: #a8e6cf; }
+        .confetti:nth-child(5) { left: 50%; animation-delay: 0.8s; background: #ff6b6b; }
+        .confetti:nth-child(6) { left: 60%; animation-delay: 1s; background: #c7b3ff; }
+        .confetti:nth-child(7) { left: 70%; animation-delay: 1.2s; background: #ffd3b6; }
+        .confetti:nth-child(8) { left: 80%; animation-delay: 1.4s; background: #4ecdc4; }
+        .confetti:nth-child(9) { left: 90%; animation-delay: 1.6s; background: #ffe66d; }
+        .confetti:nth-child(10) { left: 15%; animation-delay: 1.8s; background: #ff6b6b; }
+
+        .stars {
+            font-size: 1.5rem;
+            margin: 10px 0;
+        }
+
+        @media (max-width: 768px) {
+            body {
+                display: flex;
+                justify-content: center;
+                align-items: center;
+            }
+
+            .envelope {
+                width: 300px;
+                height: 200px;
+            }
+
+            .envelope-top {
+                border-left: 150px solid transparent;
+                border-right: 150px solid transparent;
+                border-top: 100px solid #e74c3c;
+            }
+
+            .envelope-bottom {
+                width: 300px;
+                height: 100px;
+            }
+
+            .envelope-body {
+                width: 300px;
+                height: 150px;
+                top: 50px;
+            }
+
+            .seal {
+                width: 55px;
+                height: 55px;
+                font-size: 28px;
+            }
+
+            .letter {
+                width: 280px;
+                padding: 25px;
+            }
+
+            .letter.show {
+                width: 85%;
+                max-width: 380px;
+                transform: translate(-50%, -50%) scale(1);
+                padding: 30px;
+            }
+
+            .letter h2 {
+                font-size: 1.8rem;
+                margin-bottom: 18px;
+            }
+
+            .letter p {
+                font-size: 1.1rem;
+                line-height: 1.8;
+                margin-bottom: 14px;
+            }
+
+            .heart-icon {
+                font-size: 55px;
+                margin-bottom: 18px;
+            }
+
+            .stars {
+                font-size: 1.8rem;
+                margin: 15px 0;
+            }
+
+            .celebration-message h1 {
+                font-size: 2.5rem;
+            }
+
+            .trophy {
+                font-size: 90px;
+            }
+
+            .stars-big {
+                font-size: 2rem;
+            }
+        }
+
+        /* iPhone Pro Max and similar large phones (1170x2532) */
+        @media (min-width: 390px) and (max-width: 430px) and (min-height: 800px) {
+            .envelope {
+                width: 380px;
+                height: 250px;
+            }
+
+            .envelope-top {
+                border-left: 190px solid transparent;
+                border-right: 190px solid transparent;
+                border-top: 125px solid #e74c3c;
+            }
+
+            .envelope-bottom {
+                width: 380px;
+                height: 125px;
+            }
+
+            .envelope-body {
+                width: 380px;
+                height: 188px;
+                top: 62px;
+            }
+
+            .seal {
+                width: 70px;
+                height: 70px;
+                font-size: 35px;
+            }
+
+            .letter {
+                width: 340px;
+                padding: 30px;
+            }
+
+            .letter.show {
+                width: 90%;
+                max-width: 500px;
+                transform: translate(-50%, -50%) scale(1);
+                padding: 40px;
+            }
+
+            .letter h2 {
+                font-size: 2.5rem;
+                margin-bottom: 25px;
+            }
+
+            .letter p {
+                font-size: 1.4rem;
+                line-height: 2;
+                margin-bottom: 20px;
+            }
+
+            .heart-icon {
+                font-size: 75px;
+                margin-bottom: 25px;
+            }
+
+            .stars {
+                font-size: 2.5rem;
+                margin: 20px 0;
+            }
+
+            .celebration-message h1 {
+                font-size: 3.5rem;
+            }
+
+            .trophy {
+                font-size: 120px;
+            }
+
+            .stars-big {
+                font-size: 3rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .envelope {
+                width: 260px;
+                height: 170px;
+            }
+
+            .envelope-top {
+                border-left: 130px solid transparent;
+                border-right: 130px solid transparent;
+                border-top: 85px solid #e74c3c;
+            }
+
+            .envelope-bottom {
+                width: 260px;
+                height: 85px;
+            }
+
+            .envelope-body {
+                width: 260px;
+                height: 128px;
+                top: 42px;
+            }
+
+            .seal {
+                width: 50px;
+                height: 50px;
+                font-size: 24px;
+            }
+
+            .letter {
+                width: 240px;
+                padding: 22px;
+            }
+
+            .letter.show {
+                width: 88%;
+                max-width: 350px;
+                transform: translate(-50%, -50%) scale(1);
+                padding: 28px;
+            }
+
+            .letter h2 {
+                font-size: 1.65rem;
+                margin-bottom: 16px;
+            }
+
+            .letter p {
+                font-size: 1.05rem;
+                line-height: 1.75;
+                margin-bottom: 13px;
+            }
+
+            .heart-icon {
+                font-size: 50px;
+                margin-bottom: 16px;
+            }
+
+            .stars {
+                font-size: 1.6rem;
+                margin: 14px 0;
+            }
+
+            .celebration-message h1 {
+                font-size: 2rem;
+                margin-bottom: 15px;
+            }
+
+            .trophy {
+                font-size: 70px;
+            }
+
+            .stars-big {
+                font-size: 1.5rem;
+                margin-top: 15px;
+            }
+        }
+
+        @media (max-width: 360px) {
+            .envelope {
+                width: 240px;
+                height: 160px;
+            }
+
+            .envelope-top {
+                border-left: 120px solid transparent;
+                border-right: 120px solid transparent;
+                border-top: 80px solid #e74c3c;
+            }
+
+            .envelope-bottom {
+                width: 240px;
+                height: 80px;
+            }
+
+            .envelope-body {
+                width: 240px;
+                height: 120px;
+            }
+
+            .letter {
+                width: 220px;
+                padding: 20px;
+            }
+
+            .letter.show {
+                width: 90%;
+                max-width: 320px;
+                padding: 25px;
+            }
+
+            .letter h2 {
+                font-size: 1.5rem;
+            }
+
+            .letter p {
+                font-size: 1rem;
+                line-height: 1.7;
+            }
+
+            .heart-icon {
+                font-size: 45px;
+            }
+
+            .stars {
+                font-size: 1.5rem;
+            }
+
+            .celebration-message h1 {
+                font-size: 1.8rem;
+            }
+
+            .trophy {
+                font-size: 60px;
+            }
+        }
+
+        /* iPhone Pro Max - 1170 x 2532 */
+@media screen and (width: 1170px) and (height: 2532px) {
+
+    .envelope-wrapper {
+        transform: scale(2);
+    }
+
+    .letter.show {
+        transform: translate(-50%, -50%) scale(2.5);
+    }
+
+    .celebration-message h1 {
+        font-size: 4.2rem;
+    }
+
+    .trophy {
+        font-size: 150px;
+    }
+
+    .stars-big {
+        font-size: 3.5rem;
+    }
+}
+
+    </style>
+</head>
+<body>
+    <div class="instruction" id="instruction">
+        اضغط على الظرف! 💌
+    </div>
+
+    <div class="envelope-wrapper" id="envelopeWrapper">
+        <div class="envelope">
+            <div class="envelope-top"></div>
+            <div class="envelope-body">
+                <div class="envelope-lines">
+                    <div class="envelope-line"></div>
+                    <div class="envelope-line"></div>
+                    <div class="envelope-line"></div>
+                </div>
+            </div>
+            <div class="envelope-bottom"></div>
+            <div class="seal">💝</div>
+        </div>
+    </div>
+
+    <div class="letter" id="letter">
+        <div class="letter-content">
+            <div class="heart-icon">💖</div>
+            <h2>!Congratulations 🎉</h2>
+            <div class="stars">⭐ ⭐ ⭐ ⭐ ⭐</div>
+            <p>!Your hard work and dedication have truly paid off</p>
+            <p>These amazing grades are proof of your intelligence and determination</p>
+            <p>I'm so incredibly proud of you <br>!and all your achievements</p>
+            <p><strong> ✨ !Keep shining bright</strong></p>
+        </div>
+    </div>
+
+    <div class="celebration-message">
+        <div class="trophy">🏆</div>
+        <h1>مبروك النجاح!</h1>
+        <div class="stars-big">⭐ ✨ ⭐</div>
+    </div>
+
+    <!-- Confetti -->
+    <div class="confetti"></div>
+    <div class="confetti"></div>
+    <div class="confetti"></div>
+    <div class="confetti"></div>
+    <div class="confetti"></div>
+    <div class="confetti"></div>
+    <div class="confetti"></div>
+    <div class="confetti"></div>
+    <div class="confetti"></div>
+    <div class="confetti"></div>
+
+    <script>
+        const envelopeWrapper = document.getElementById('envelopeWrapper');
+        const instruction = document.getElementById('instruction');
+        const letter = document.getElementById('letter');
+
+        envelopeWrapper.addEventListener('click', function() {
+            if (!this.classList.contains('opened')) {
+                this.classList.add('opened');
+                instruction.style.opacity = '0';
+                
+                // Show the letter after a delay
+                setTimeout(() => {
+                    letter.classList.add('show');
+                }, 700);
+            }
+        });
+    </script>
+</body>
+</html>
